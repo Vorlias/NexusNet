@@ -30,6 +30,18 @@ export class BufferReader {
 		return this.buffer;
 	}
 
+	public GetSize() {
+		return this.size;
+	}
+
+	public GetCursor() {
+		return this.cursor;
+	}
+
+	public HasReachedEnd() {
+		return this.size <= this.cursor;
+	}
+
 	public ReadInt8() {
 		const n = buffer.readi8(this.buffer, this.cursor);
 		this.cursor += 1;
