@@ -1,2 +1,2 @@
-declare function hashstring(value: string): number;
-export = hashstring;
+declare function stringhash(value: string): number;
+export = stringhash;

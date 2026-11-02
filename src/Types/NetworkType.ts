@@ -1,5 +1,6 @@
 import { NetworkSerialization, NetworkTypeSerialization } from "../Serialization";
 import { NexusArray, NexusMap, NexusSet, NexusFixedArray } from "./CollectionTypes";
+import { SerializedHashTable, InputInterface, MapNetworkTypeInterface, NexusHashTable } from "./HashTable";
 import { NexusNullable } from "./ModifierTypes";
 import { float64, NetworkEncoder, NetworkEncoding } from "./NetworkEncoding";
 import {
@@ -43,6 +44,10 @@ export namespace NetworkType {
 	export interface ArrayOf<T> extends Serializable<In<T>[], Out<T>[]> {}
 	export interface MapOf<K, V> extends Serializable<Map<In<K>, In<V>>, readonly [Out<K>, Out<V>][]> {}
 	export interface SetOf<V> extends Serializable<Set<In<V>>, readonly Out<V>[]> {}
+	export interface HashTable<T extends object> extends Serializable<
+		InputInterface<MapNetworkTypeInterface<T>>,
+		SerializedHashTable<T>
+	> {}
 
 	export type In<T> =
 		T extends NetworkType.Serializable<infer A, infer _> ? A : T extends NetworkType<infer A> ? A : never;
@@ -84,4 +89,6 @@ export namespace NetworkType {
 	export const Set = NexusSet;
 	export const Map = NexusMap;
 	export const FixedArray = NexusFixedArray;
+
+	export const HashTable = NexusHashTable;
 }

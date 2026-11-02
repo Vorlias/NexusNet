@@ -1,4 +1,4 @@
-import hashstring from "./hash";
+import stringhash from "./hash";
 const runService = game.GetService("RunService");
 
 const eventCache = new Map<string, number>();
@@ -9,11 +9,11 @@ export function GetRbxNetEventId(name: string): number {
 	}
 
 	if (runService.IsStudio()) {
-		const hash = hashstring("EV:" + name);
+		const hash = stringhash("EV:" + name);
 		eventCache.set(name, hash);
 		return hash;
 	} else {
-		const hash = hashstring("EV:" + name + ":" + game.JobId);
+		const hash = stringhash("EV:" + name + ":" + game.JobId);
 		eventCache.set(name, hash);
 		return hash;
 	}
@@ -26,11 +26,11 @@ export function GetRbxNetFunctionId(name: string): number {
 	}
 
 	if (runService.IsStudio()) {
-		const hash = hashstring("FN:" + name);
+		const hash = stringhash("FN:" + name);
 		eventCache.set(name, hash);
 		return hash;
 	} else {
-		const hash = hashstring("FN:" + name + ":" + game.JobId);
+		const hash = stringhash("FN:" + name + ":" + game.JobId);
 		eventCache.set(name, hash);
 		return hash;
 	}
