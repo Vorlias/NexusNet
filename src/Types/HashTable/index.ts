@@ -68,20 +68,36 @@ function CreateHashTableBuffer<T extends object>(
 	const ordinal = getHashSortedKeys(struct);
 
 	return {
+		Name: `HashTable { ${ordinal.map((v) => v[0] + ": " + v[1].Encoding.Name).join(", ")} }`,
 		WriteData(data, writer) {
 			for (let i = 0; i < ordinal.size(); i++) {
 				const [key, encoder] = ordinal[i];
 
 				const value = data[i + 1];
-				encoder.Encoding.WriteData(value, writer); // lol this is where it decides to ignore the `+ 1`
+
+				const [result, err] = pcall(() => {
+					encoder.Encoding.WriteData(value, writer);
+				});
+
+				if (!result) {
+					warn(err);
+					error(
+						`Errored while encoding hash table key '${key}' (Encoder: ${encoder.Encoding.Name}) - see above ▲`,
+					);
+				}
 			}
 		},
 		ReadData(reader) {
 			const data = [] as Writable<SerializedHashTable<T>>;
 
 			for (let i = 0; i < ordinal.size(); i++) {
-				const [, encoder] = ordinal[i];
-				data[i + 1] = encoder.Encoding.ReadData(reader);
+				const [key, encoder] = ordinal[i];
+				try {
+					data[i + 1] = encoder.Encoding.ReadData(reader);
+				} catch (ex) {
+					warn("[HashTable] Encode exception", ex);
+					error(`Failed to decode key '${key}'`);
+				}
 			}
 
 			return data;
@@ -89,9 +105,26 @@ function CreateHashTableBuffer<T extends object>(
 	};
 }
 
-export function NexusHashTable<T extends object>(tbl: MapNetworkTypeInterface<T>): NetworkType.HashTable<T> {
-	const buffer = CreateHashTableBuffer<T>(tbl);
-	const serializer = CreateHashTableSerializer<T>(tbl);
+/**
+ * Defines a network hash table with the given shape
+ * @param shape The shape of this hash table
+ *
+ * E.g.
+ *
+ * ```ts
+ * interface Person {
+ * 		Name: string;
+ *  	Age: number;
+ * }
+ * const PersonNetworkType = NexusType.HashTable<Person>({
+ * 		Name: NexusType.String,
+ * 		Age: NexusType.Int32,
+ * })
+ * ```
+ */
+export function NexusHashTable<T extends object>(shape: MapNetworkTypeInterface<T>): NetworkType.HashTable<T> {
+	const buffer = CreateHashTableBuffer<T>(shape);
+	const serializer = CreateHashTableSerializer<T>(shape);
 
 	return {
 		Serializer: serializer,

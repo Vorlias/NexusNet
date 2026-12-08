@@ -81,14 +81,84 @@ export namespace NetworkType {
 	export const User = NexusUserType;
 	export const Color3 = NexusColor3;
 	export const Vector3 = NexusVector;
+
+	/**
+	 * Defines instances (this does not use buffers)
+	 */
 	export const InstanceOf = NexusInstanceHandleOf;
 
 	// Modifier type declarations
+	/**
+	 * Defines values that can be undefined]
+	 *
+	 * ```ts
+	 * type Example = string | undefined;
+	 * const Example = NexusType.Nullable(NexusType.String)
+	 * ```
+	 */
 	export const Nullable = NexusNullable;
+
+	/**
+	 * Defines an array of objects
+	 *
+	 * ```ts
+	 * type Example = Array<number>
+	 * const Example = NexusType.Array(NexusType.Int32)
+	 * ```
+	 */
 	export const Array = NexusArray;
+
+	/**
+	 * Defines a set of objects
+	 *
+	 * ```ts
+	 * type Example = Set<string>
+	 * const Example = NexusType.Set(NexusType.String)
+	 * ```
+	 */
 	export const Set = NexusSet;
+
+	/**
+	 * Defines a map of a key type to a value type
+	 *
+	 * ```ts
+	 * type Example = Map<string, number>;
+	 * const Example = NexusType.Map(NexusType.String, NexusType.Int32)
+	 * ```
+	 */
 	export const Map = NexusMap;
+
+	/**
+	 * Defines a fixed sized array (also known as a tuple in TypeScript)
+	 *
+	 * E.g.
+	 * ```ts
+	 * type Example = [string, number];
+	 * ```
+	 *
+	 * Could be defined as
+	 * ```ts
+	 * const Example = NexusType.FixedArray(NexusType.String, NexusType.Int32)
+	 * ```
+	 */
 	export const FixedArray = NexusFixedArray;
 
+	/**
+	 * Defines a network hash table with the given shape
+	 * @param shape The shape of this hash table
+	 *
+	 * E.g.
+	 *
+	 * ```ts
+	 * interface Person {
+	 * 		Name: string;
+	 *  	Age: number;
+	 * }
+	 * const PersonNetworkType = NexusType.HashTable<Person>({
+	 * 		Name: NexusType.String,
+	 * 		Age: NexusType.Int32,
+	 * })
+	 * ```
+	 */
 	export const HashTable = NexusHashTable;
 }

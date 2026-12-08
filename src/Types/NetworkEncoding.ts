@@ -16,13 +16,15 @@ export type float32 = number & { readonly __nominal_f32?: never };
 export type float64 = number & { readonly __nominal_f64?: never };
 
 export interface NetworkEncoder<T> {
+	Name: string;
 	WriteData(data: T, writer: BufferWriter): void;
 	ReadData(reader: BufferReader): T;
 }
 
 const StringEncode: NetworkEncoder<string> = {
+	Name: "UTF-8",
 	WriteData(data, writer) {
-		assert(TypeChecker.isString(data), "Expected UTF-8 string");
+		assert(TypeChecker.isString(data), "Expected UTF-8 string, got " + typeOf(data));
 		writer.WriteString(data);
 	},
 	ReadData(reader) {
@@ -33,6 +35,7 @@ const StringEncode: NetworkEncoder<string> = {
 };
 
 const Int8Encode: NetworkEncoder<int8> = {
+	Name: "int8",
 	WriteData(data, writer) {
 		writer.WriteInt8(data);
 	},
@@ -42,6 +45,7 @@ const Int8Encode: NetworkEncoder<int8> = {
 };
 
 const Int16Encode: NetworkEncoder<int16> = {
+	Name: "int16",
 	WriteData(data, writer) {
 		writer.WriteInt16(data);
 	},
@@ -51,6 +55,7 @@ const Int16Encode: NetworkEncoder<int16> = {
 };
 
 const Int32Encode: NetworkEncoder<int32> = {
+	Name: "int32",
 	WriteData(data, writer) {
 		writer.WriteInt32(data);
 	},
@@ -60,6 +65,7 @@ const Int32Encode: NetworkEncoder<int32> = {
 };
 
 const UInt8Encode: NetworkEncoder<uint8> = {
+	Name: "uint8",
 	WriteData(data, writer) {
 		writer.WriteUInt8(data);
 	},
@@ -69,6 +75,7 @@ const UInt8Encode: NetworkEncoder<uint8> = {
 };
 
 const UInt16Encode: NetworkEncoder<uint16> = {
+	Name: "uint16",
 	WriteData(data, writer) {
 		writer.WriteUInt16(data);
 	},
@@ -78,6 +85,7 @@ const UInt16Encode: NetworkEncoder<uint16> = {
 };
 
 const UInt32Encode: NetworkEncoder<uint32> = {
+	Name: "uint32",
 	WriteData(data, writer) {
 		writer.WriteUInt32(data);
 	},
@@ -87,6 +95,7 @@ const UInt32Encode: NetworkEncoder<uint32> = {
 };
 
 const SingleEncode: NetworkEncoder<float32> = {
+	Name: "float",
 	WriteData(data, writer) {
 		writer.WriteFloat32(data);
 	},
@@ -96,6 +105,7 @@ const SingleEncode: NetworkEncoder<float32> = {
 };
 
 const DoubleEncode: NetworkEncoder<float64> = {
+	Name: "double",
 	WriteData(data, writer) {
 		writer.WriteFloat64(data);
 	},
@@ -105,6 +115,7 @@ const DoubleEncode: NetworkEncoder<float64> = {
 };
 
 const BooleanEncode: NetworkEncoder<boolean> = {
+	Name: "boolean",
 	WriteData(data, writer) {
 		writer.WriteBoolean(data);
 	},
@@ -114,6 +125,7 @@ const BooleanEncode: NetworkEncoder<boolean> = {
 };
 
 const VectorEncode: NetworkEncoder<Vector3> = {
+	Name: "vector",
 	WriteData(data, writer) {
 		writer.WriteFloat32(data.X);
 		writer.WriteFloat32(data.Y);
@@ -129,6 +141,7 @@ const VectorEncode: NetworkEncoder<Vector3> = {
 
 // TODO: Compress this down to UInt24 at some point :-)
 const ColorEncode: NetworkEncoder<Color3> = {
+	Name: "Color3",
 	WriteData(data, writer) {
 		writer.WriteFloat32(data.R);
 		writer.WriteFloat32(data.G);
@@ -144,6 +157,7 @@ const ColorEncode: NetworkEncoder<Color3> = {
 
 /** @internal Used for special cases like instances */
 export const NexusNeverEncoder: NetworkEncoder<never> = {
+	Name: "never",
 	ReadData(reader) {
 		throw `The reader should not be invoked on this type, was it marked with the NoBufferEncoding flag?`;
 	},
@@ -171,6 +185,7 @@ export const NetworkEncoding = {
 
 	Array: <T extends defined>(encoder: NetworkEncoder<T>): NetworkEncoder<T[]> => {
 		return {
+			Name: `${encoder.Name}[]`,
 			WriteData(data, writer) {
 				const size = data.size();
 				writer.WriteInt32(size);
@@ -194,6 +209,7 @@ export const NetworkEncoding = {
 	): NetworkEncoder<T> => {
 		const size = items.size();
 		return {
+			Name: `[${items.map((v) => v.Name).join(", ")}]`,
 			WriteData(data: T, writer) {
 				for (let i = 0; i < size; i++) {
 					const encoder = items[i];
@@ -215,6 +231,7 @@ export const NetworkEncoding = {
 
 	Nullable: <T extends defined>(encoder: NetworkEncoder<T>): NetworkEncoder<T | undefined> => {
 		return {
+			Name: encoder.Name + "?",
 			ReadData(reader) {
 				const hasValue = reader.ReadBoolean();
 				if (hasValue) {

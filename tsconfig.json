@@ -25,5 +25,8 @@
 		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo",
 		"declaration": true
 	},
-	"exclude": ["test/**", "out/**"]
+	"exclude": ["test/**", "out/**"],
+	"rbxts": {
+		"luauTypes": false
+	}
 }
