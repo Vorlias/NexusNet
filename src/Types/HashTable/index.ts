@@ -68,7 +68,7 @@ function CreateHashTableBuffer<T extends object>(
 	const ordinal = getHashSortedKeys(struct);
 
 	return {
-		Name: `HashTable { ${ordinal.map((v) => v[0] + ": " + v[1].Encoding.Name).join(", ")} }`,
+		Name: `HashTable<{ ${ordinal.map((v) => v[0] + ": " + v[1].Encoding.Name).join(", ")} }>`,
 		WriteData(data, writer) {
 			for (let i = 0; i < ordinal.size(); i++) {
 				const [key, encoder] = ordinal[i];

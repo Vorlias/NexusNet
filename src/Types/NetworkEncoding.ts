@@ -185,7 +185,7 @@ export const NetworkEncoding = {
 
 	Array: <T extends defined>(encoder: NetworkEncoder<T>): NetworkEncoder<T[]> => {
 		return {
-			Name: `${encoder.Name}[]`,
+			Name: `Array<${encoder.Name}>`,
 			WriteData(data, writer) {
 				const size = data.size();
 				writer.WriteInt32(size);
@@ -231,7 +231,7 @@ export const NetworkEncoding = {
 
 	Nullable: <T extends defined>(encoder: NetworkEncoder<T>): NetworkEncoder<T | undefined> => {
 		return {
-			Name: encoder.Name + "?",
+			Name: `${encoder.Name}?`,
 			ReadData(reader) {
 				const hasValue = reader.ReadBoolean();
 				if (hasValue) {
