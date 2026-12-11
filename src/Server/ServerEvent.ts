@@ -66,6 +66,28 @@ export class NexusServerEvent<T extends Array<unknown>> implements ServerSenderE
 		return this.instance.OnServerEvent.Connect(cb as Callback);
 	}
 
+	public Once(callback: (player: Player, ...args: T) => void): RBXScriptConnection {
+		const connection = this.Connect((player, ...args) => {
+			callback(player, ...args);
+			connection.Disconnect();
+		});
+		return connection;
+	}
+
+	public Wait() {
+		const result = this.instance.OnServerEvent.Wait();
+		const [player, buf, xData] = result;
+
+		const res = TransformFromNetworkArguments(
+			buf as buffer,
+			xData as defined[] | undefined,
+			this.arguments,
+			this.compression,
+		) as T;
+
+		return $tuple(player, ...res);
+	}
+
 	public SendToAllPlayers(...args: T): void {
 		const [buffer, xData] = TransformToNetworkArguments(args as never, this.arguments, this.compression);
 		this.instance.FireAllClients(buffer, xData);

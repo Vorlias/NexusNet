@@ -4,8 +4,17 @@ export interface ServerListenerEvent<CallArguments extends ReadonlyArray<unknown
 	 * @param callback The callback function
 	 */
 	Connect(callback: (player: Player, ...args: CallArguments) => void): RBXScriptConnection;
-	// Once(callback: (player: NetworkPlayer, ...args: CallArguments) => void): Connection;
-	// Wait(): CallArguments;
+
+	/**
+	 * Connects a callback once to this event, then disconnects it after the callback has been invoked
+	 * @param callback The callback function
+	 */
+	Once(callback: (player: Player, ...args: CallArguments) => void): RBXScriptConnection;
+
+	/**
+	 * Waits until it a network message is received by the client
+	 */
+	Wait(): LuaTuple<[Player, ...Writable<CallArguments>]>;
 }
 
 /**
@@ -36,7 +45,6 @@ export interface ServerSenderEvent<CallArguments extends ReadonlyArray<unknown>>
 	 * Sends an event to the specified players on the server
 	 * @param targets The players
 	 * @param args The arugments to send to these players
-	 * @deprecated
 	 */
 	SendToPlayers(targets: Array<Player>, ...args: CallArguments): void;
 }

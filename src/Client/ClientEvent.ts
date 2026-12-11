@@ -52,6 +52,28 @@ export class NexusClientEvent<T extends ReadonlyArray<unknown>>
 		return this.instance.OnClientEvent.Connect(cb as Callback);
 	}
 
+	public Once(callback: (...args: T) => void): RBXScriptConnection {
+		const connection = this.Connect((...args) => {
+			callback(...args);
+			connection.Disconnect();
+		});
+		return connection;
+	}
+
+	public Wait() {
+		const result = this.instance.OnClientEvent.Wait();
+		const [buf, xData] = result;
+
+		const res = TransformFromNetworkArguments(
+			buf as buffer,
+			xData as defined[] | undefined,
+			this.arguments,
+			this.compression,
+		) as T;
+
+		return $tuple(...res);
+	}
+
 	public SendToServer(...args: T): void {
 		const [buffer, xData] = TransformToNetworkArguments(args as never, this.arguments, this.compression);
 		this.instance.FireServer(buffer, xData);

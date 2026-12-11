@@ -1,6 +1,7 @@
 import { NetworkSerialization, NetworkTypeSerialization } from "../Serialization";
 import { NexusArray, NexusMap, NexusSet, NexusFixedArray } from "./CollectionTypes";
 import { SerializedHashTable, InputInterface, MapNetworkTypeInterface, NexusHashTable } from "./HashTable";
+import { NexusIntEnum, NexusLiteral, NexusStringEnum } from "./LiteralTypes";
 import { NexusNullable } from "./ModifierTypes";
 import { float64, NetworkEncoder, NetworkEncoding } from "./NetworkEncoding";
 import {
@@ -161,4 +162,21 @@ export namespace NetworkType {
 	 * ```
 	 */
 	export const HashTable = NexusHashTable;
+
+	/**
+	 * A list of literal values
+	 *
+	 * Sent over the network as the index of the given literal value
+	 */
+	export const Literal = NexusLiteral;
+
+	/**
+	 * A string enum - will use a hash key to determine the index of the value, and send that as an integer over the network
+	 */
+	export const StringEnum = NexusStringEnum;
+
+	/**
+	 * An int enum - essentially a type wrapper around int32
+	 */
+	export const IntEnum = NexusIntEnum;
 }
